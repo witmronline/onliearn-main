@@ -1,0 +1,84 @@
+---
+import { cnWith } from "@/utils";
+import { BadgeCheck } from "lucide-astro";
+
+const {
+  title,
+  subtitle,
+  partners = [],
+  class: className,
+  ...rest
+} = Astro.props;
+
+const imageClass = [
+  "mx-auto h-9 md:h-10 lg:h-11 w-auto object-contain",
+  "transition-all duration-300 ease-out",
+  "hover:scale-105 hover:brightness-110 hover:drop-shadow-md",
+].join(" ");
+---
+
+<section
+  class={cnWith({
+    semantic: ["debugBox"],
+    extra: [
+      "relative max-w-7xl mx-auto px-6 sm:px-8 lg:px-12",
+      className,
+      rest?.["class:list"],
+    ].filter(Boolean),
+  })}
+  {...rest}
+>
+  <!-- Premium Glow Background -->
+  <div aria-hidden class="pointer-events-none absolute inset-0 z-0">
+    <div class="absolute -top-32 -left-40 w-[320px] h-[320px] rounded-full bg-gradient-to-br from-primary/30 to-secondary/20 blur-3xl opacity-25 animate-pulse-slow"></div>
+    <div class="absolute -bottom-24 -right-32 w-[280px] h-[280px] rounded-full bg-gradient-to-tr from-secondary/20 to-primary/10 blur-3xl opacity-20 animate-pulse-slower"></div>
+  </div>
+
+  <div
+    class={cnWith({
+      semantic: ["container-sm"],
+      extra: ["relative z-10"],
+    })}
+  >
+    <div
+      class={[
+        "py-16 md:py-20",
+        "glass border-base-300/40 bg-base-100/70 overflow-hidden rounded-3xl border shadow-lg backdrop-blur-xl",
+        "transition-shadow hover:shadow-xl",
+      ].join(" ")}
+    >
+      <!-- Title -->
+      <div class="mb-12 flex flex-col items-center justify-center gap-2 text-center">
+        <span class="text-base-content text-2xl sm:text-3xl font-bold tracking-tight leading-snug">
+          {title}
+        </span>
+        {
+          subtitle && (
+            <div class="text-primary flex items-center gap-1">
+              <BadgeCheck class="h-5 w-5" />
+              <span class="text-sm sm:text-base font-medium tracking-wide">
+                {subtitle}
+              </span>
+            </div>
+          )
+        }
+      </div>
+
+      <!-- Grid -->
+      <div
+        class="grid grid-cols-2 gap-8 sm:grid-cols-3 sm:gap-10 md:grid-cols-5 lg:gap-12"
+      >
+        {
+          partners.map(({ src, alt }: { src: string; alt: string }) => (
+            <img
+              src={src}
+              alt={alt}
+              class={imageClass}
+              loading="lazy"
+            />
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>

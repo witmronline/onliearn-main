@@ -1,0 +1,172 @@
+---
+import Container from "../layout/Container";
+import Button from "../base/Button";
+import Badge from "../base/Badge";
+import { Rocket } from "lucide-astro";
+import { cnWith } from "@/utils";
+import SubscribeForm from "../forms/SubscribeForm";
+
+// Props
+const {
+  heading = "Ready to Launch Your Product?",
+  tagline = "We design high-converting landing pages for SaaS and AI tools — speed optimized, conversion focused, and delivered with a one-time purchase. No subscriptions, no hidden fees. Lifetime access and premium support.",
+  badge: {
+    text: badgeText = "Launching",
+    icon: badgeIcon = "/logo/book.svg",
+  } = {},
+  heroImage = "/images/your-dashboard-preview.png",
+  ctaButtons = [
+    { label: "Get the Landing", variant: "primary", href: "#" },
+    { label: "View Demo", variant: "ghost", href: "#" },
+  ],
+  showSubscribe = true,
+  footerNote = "No spam. We only send launch updates and important product news. Unsubscribe anytime.",
+  class: className,
+  ...rest
+} = Astro.props;
+---
+
+<section
+  class={cnWith({
+    semantic: ["debugBox"],
+    extra: ["relative", className, rest?.["class:list"]].filter(Boolean),
+  })}
+  {...rest}
+>
+  <!-- Decorative background glows -->
+  <div aria-hidden class="pointer-events-none absolute inset-0">
+    <div
+      class="absolute -top-24 -left-32 hidden transform-gpu animate-[spin_120s_linear_infinite] opacity-30 blur-3xl lg:block"
+    >
+      <div
+        class="from-primary/30 to-secondary/20 h-[300px] w-[300px] rounded-full bg-gradient-to-br"
+      >
+      </div>
+    </div>
+    <div
+      class="absolute -right-40 -bottom-28 hidden transform-gpu opacity-25 blur-2xl lg:block"
+    >
+      <div
+        class="from-secondary/25 to-primary/10 h-[200px] w-[320px] rotate-12 rounded-full bg-gradient-to-tr"
+      >
+      </div>
+    </div>
+  </div>
+
+  <div
+    class={cnWith({
+      semantic: ["container-sm"],
+      extra: ["relative z-10"],
+    })}
+  >
+    <div class="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-20">
+      <!-- Text Column -->
+      <div
+        class="flex flex-col items-center gap-6 text-center md:gap-8 lg:col-span-6 lg:items-start lg:text-left"
+      >
+        <div
+          class="from-primary/20 to-primary/10 ring-primary/20 hover:from-primary/30 hover:to-primary/20 inline-flex flex-col rounded-full bg-gradient-to-r px-4 py-2 shadow-md ring-1 backdrop-blur-sm transition-all duration-500 ease-in-out hover:shadow-lg md:flex-row md:items-center md:gap-4"
+        >
+          <Badge
+            size="md"
+            class="from-primary/40 to-primary/20 text-primary ring-primary/30 inline-flex items-center gap-3 rounded-full bg-gradient-to-r px-4 py-1 shadow-sm ring-2"
+          >
+            <img
+              src={badgeIcon}
+              loading="lazy"
+              decoding="async"
+              alt="Badge Icon"
+              class="text-primary h-5 w-5"
+            />
+
+            <span
+              class="text-xs font-semibold tracking-wide uppercase drop-shadow-sm"
+              >{badgeText}</span
+            >
+          </Badge>
+          <p
+            class="text-base-content/70 mt-3 max-w-xl text-xs leading-snug font-medium md:mt-0"
+          >
+            {tagline}
+          </p>
+        </div>
+
+        <div class="max-w-3xl">
+          <h1
+            class="text-4xl leading-tight font-extrabold tracking-tight sm:text-5xl md:text-6xl lg:text-7xl"
+            set:html={heading}
+          />
+        </div>
+
+        <!-- CTAs -->
+        <div class="mt-4 w-full max-w-xl">
+          <div
+            class="flex flex-col items-center gap-3 sm:flex-row sm:gap-4 lg:justify-start"
+          >
+            {
+              ctaButtons.map(({ label, variant, href }) => (
+                <Button
+                  href={href}
+                  variant={variant}
+                  class={
+                    variant === "primary"
+                      ? "rounded-lg px-6 py-3 font-semibold shadow-xl transition-all duration-200 hover:shadow-2xl"
+                      : "border-base-300/40 text-base-content/90 hover:bg-base-100/60 rounded-lg border px-5 py-3 transition"
+                  }
+                >
+                  {label}
+                </Button>
+              ))
+            }
+          </div>
+
+          {
+            showSubscribe && (
+              <div class="mt-8">
+                <SubscribeForm class="mx-0" />
+                <p class="text-base-content/50 mt-4 text-center text-xs lg:text-left">
+                  {footerNote}
+                </p>
+              </div>
+            )
+          }
+        </div>
+      </div>
+
+      <!-- Image Column -->
+      <div class="flex items-center justify-center lg:col-span-6">
+        <div
+          class="relative w-full max-w-2xl transform overflow-hidden rounded-2xl shadow-2xl transition duration-500 hover:scale-[1.018]"
+        >
+          <!-- Glass Card -->
+          <div class="glass relative rounded-2xl">
+            <div class="overflow-hidden rounded-xl">
+              <picture>
+                <img
+                  src={heroImage}
+                  alt="SaaS Dashboard preview — polished UI"
+                  class="h-auto w-full rounded-lg object-cover shadow-inner"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
+            </div>
+            <!-- Floating UI elements -->
+            <div
+              class="absolute bottom-6 left-6 hidden items-center gap-3 md:flex"
+            >
+              <div
+                class="from-primary to-secondary/60 h-6 w-10 rounded-md bg-gradient-to-r shadow-md"
+              >
+              </div>
+              <div
+                class="border-base-300/30 bg-base-200/60 h-6 w-20 rounded-md border shadow-sm"
+              >
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

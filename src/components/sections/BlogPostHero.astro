@@ -1,0 +1,152 @@
+---
+import { Image } from "astro:assets";
+import slugify from "slugify";
+import FormattedDate from "../base/FormattedDate";
+import SubscribeForm from "../forms/SubscribeForm";
+import Button from "../base/Button";
+import { cnWith } from "@utils";
+
+type ShareLink = {
+  label: string;
+  icon: any; // icon component type
+  href?: string;
+  isButton?: boolean;
+  action?: string;
+};
+
+const {
+  title,
+  subtitle,
+  category,
+  author,
+  pubDate,
+  readTime,
+  heroImage,
+  shareLinks,
+  ...props
+} = Astro.props;
+---
+
+<section class={cnWith({ semantic: "debugBox" })}>
+  <div class={cnWith({ semantic: "container-sm", extra: ["space-y-12"] })}>
+    <!-- Category + Title -->
+    <header class="space-y-4 text-center sm:text-left">
+      <p class="text-primary text-sm font-semibold tracking-wide uppercase">
+        {category}
+      </p>
+      <h1
+        class="text-4xl leading-tight font-bold tracking-tight sm:text-5xl lg:text-6xl"
+      >
+        {title}
+      </h1>
+    </header>
+
+    <!-- Metadata -->
+    <div
+      class="text-base-content/60 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm sm:justify-start"
+    >
+      <span><strong class="text-base-content">{author}</strong></span>
+      <span><FormattedDate date={new Date(pubDate)} /></span>
+      <span>{readTime ?? "6 min read"}</span>
+    </div>
+
+    <!-- Hero Image -->
+    <div class="overflow-hidden rounded-2xl shadow-lg">
+      <Image
+        src={heroImage}
+        alt={title}
+        width={1400}
+        height={700}
+        loading="lazy"
+        class="h-auto w-full rounded-2xl object-cover shadow-lg transition duration-300 hover:brightness-95"
+      />
+    </div>
+
+    <!-- Share + Subscribe Button with Dropdown -->
+    <div class="flex justify-center sm:justify-start">
+      <div class="">
+        <Button
+          variant="outline"
+          popovertarget="share-subscribe-popover"
+          aria-label="Share and Subscribe"
+          style="anchor-name: --share-subscribe-anchor"
+        >
+          Share this post
+        </Button>
+
+        <div
+          id="share-subscribe-popover"
+          popover
+          style="position-anchor: --share-subscribe-anchor"
+          tabindex="0"
+          class={cnWith({
+            background: "card",
+            extra: [
+              "dropdown z-50 mt-2 w-80 space-y-6 rounded-xl border p-6 shadow-xl backdrop-blur md:w-md",
+            ],
+          })}
+        >
+          <div>
+            <h3 class="text-base-content mb-3 text-lg font-semibold">
+              Share this post
+            </h3>
+            <ul class="grid gap-2">
+              {
+                shareLinks.map((item: ShareLink) => (
+                  <li>
+                    <a href={item.href} target="_blank" rel="noopener">
+                      <Button
+                        variant="outline"
+                        class="w-full justify-start gap-2 text-left"
+                      >
+                        {item.label}
+                      </Button>
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+
+          <div class="divider my-2">or</div>
+
+          <div>
+            <p class="text-base-content/70 mb-3 text-sm">
+              Want more content like this? Subscribe to the newsletter.
+            </p>
+            <SubscribeForm class="flex gap-2" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  [data-copied="false"] [data-default] {
+    display: inline;
+  }
+  [data-copied="false"] [data-feedback] {
+    display: none;
+  }
+
+  [data-copied="true"] [data-default] {
+    display: none;
+  }
+  [data-copied="true"] [data-feedback] {
+    display: inline;
+  }
+</style>
+
+<script is:inline>
+  document.querySelectorAll(".copy-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const url = btn.dataset.url || window.location.href;
+      navigator.clipboard.writeText(url);
+      btn.dataset.copied = "true";
+      setTimeout(() => {
+        btn.dataset.copied = "false";
+      }, 2000);
+    });
+  });
+</script>

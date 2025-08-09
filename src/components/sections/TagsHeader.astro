@@ -1,0 +1,28 @@
+---
+import { getUniqueValues } from "@/lib/posts";
+
+import Button from "../base/Button";
+
+const tags = await getUniqueValues("tags");
+---
+
+<div class="mt-16 border-b border-gray-50/[0.06]">
+  <nav
+    class="subnav container mx-auto w-full overflow-x-scroll px-5 dark:[color-scheme:dark]"
+  >
+    <ul class="grid auto-cols-max grid-flow-col gap-x-8">
+      {
+        tags.map(({ name, slug }) => (
+          <li>
+            <a
+              class="text-w-dark-gray hover:border-w-dark-gray inline-block border-b-2 border-transparent pt-3 pb-3 text-base font-medium dark:text-[#eaeaea]"
+              href={`/blog/tag/${slug}`}
+            >
+              <span class="capitalize">{name}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</div>

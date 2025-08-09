@@ -1,0 +1,29 @@
+---
+/**
+ * @fileoverview
+ * Tag Filter Page for the blog.
+ *
+ * This page lists all unique tags used in blog posts, along with the number of
+ * posts associated with each tag. It allows users to navigate blog content
+ * by selecting a tag to filter posts accordingly.
+ *
+ * Implementation Details:
+ * - Uses the reusable `FilterPage` layout component configured with `filterType="tags"`.
+ * - Fetches and displays tag metadata dynamically within the layout.
+ * - Supports static prerendering for fast load times and SEO benefits.
+ *
+ * Exports:
+ * - `prerender`: enables Astro’s static generation for this page.
+ * - Renders `<FilterPage />` with the tag filter context.
+ */
+
+import FilterLayout from "../../../layouts/FilterLayout.astro";
+
+/**
+ * Enables static prerendering for this page, which generates
+ * a fully static HTML file at build time.
+ */
+export const prerender = true;
+---
+
+<FilterLayout filterType="tags" />

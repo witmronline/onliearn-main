@@ -1,0 +1,1 @@
+export { loadGoogleFonts } from "./main";

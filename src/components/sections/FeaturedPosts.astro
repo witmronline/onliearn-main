@@ -1,0 +1,46 @@
+---
+// Props
+interface Props {
+  posts: any[];
+  class?: string;
+  "class:list"?: string;
+  [key: string]: any;
+}
+
+// import { Clock, Dot } from  "@lucide/astro";
+
+const { posts = [], ...props } = Astro.props;
+
+import BlogCard from "@/components/card/BlogCard";
+import FormattedDate from "../base/FormattedDate";
+import Badge from "../base/Badge";
+import { cnWith } from "@utils";
+---
+
+<section
+  aria-label="Featured blog posts"
+  class={cnWith({
+    base: ["w-full px-4 sm:px-6"],
+    override: [props?.class, props?.["class:list"]].filter(Boolean),
+  })}
+  {...props}
+>
+  <!-- Horizontal Scrollable Post List -->
+  <div class="scrollbar-hide -mx-2 overflow-x-auto py-2">
+    <ul class="flex min-w-full gap-3 px-2">
+      {posts.slice(0, 3).map((post) => (
+        <li
+          class="shrink-0"
+        >
+          <BlogCard
+                variant="compact"
+                {...post.data}
+                image={post.data.heroImage ?? ""}
+                url={`/blog/${post.slug}`}
+              />
+         
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

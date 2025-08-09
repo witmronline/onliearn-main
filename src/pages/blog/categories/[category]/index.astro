@@ -1,0 +1,39 @@
+---
+/**
+ * @fileoverview
+ * Astro dynamic route for rendering blog listings filtered by a specific category.
+ *
+ * Features:
+ * - Static prerendering enabled for all unique categories.
+ * - Dynamic routing using `[category]` param in the URL.
+ * - Redirects to the first page of the category-specific listing.
+ * - Returns 404 if `category` is missing or invalid.
+ *
+ * Exports:
+ * - `prerender`: enables static generation.
+ * - `getStaticPaths()`: defines all valid category-based paths for build time.
+ * - Default export: a redirect to the paginated category view (`/blog/category/[category]/1`).
+ */
+
+export const prerender = true;
+
+import { getUniqueValues } from "@/lib/posts";
+
+/**
+ * Generates static paths for all blog categories.
+ *
+ * This function ensures that pages are built for each unique blog category.
+ *
+ * @returns {Promise<{ params: { category: string } }[]>}
+ */
+export async function getStaticPaths() {
+  const categories = await getUniqueValues("category");
+  return categories.map(({ slug }) => ({ params: { category: slug } }));
+}
+
+// Extract the category param from the route
+const { category } = Astro.params;
+
+// Redirect to the first page of the category listing
+return Astro.rewrite(`/blog/categories/${category}/1`);
+---

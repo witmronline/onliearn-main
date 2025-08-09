@@ -1,0 +1,49 @@
+---
+export const prerender = true;
+
+// Layouts & Components
+import Layout from "../layouts/Layout.astro";
+import Container from "@/components/layout/Container";
+
+import Hero from "@/components/sections/Hero.astro";
+import CTA from "@/components/sections/CTA.astro";
+import Brands from "@/components/sections/Brands.astro";
+import Features from "@/components/sections/Features.astro";
+import Pricing from "@/components/sections/Pricing.astro";
+import Testimonials from "@/components/sections/Testimonials.astro";
+import QnASection from "@/components/sections/QnASection.astro";
+
+import {
+  faqs,
+  faqSectionHeader,
+  trustedPartners,
+  homeHero,
+} from "@/config/home";
+
+import { cnWith } from "@/utils";
+---
+
+<Layout>
+  <main
+    class={cnWith({
+      semantic: ["main"],
+      extra: [],
+    })}
+  >
+    <!-- 1. Hook + Value Proposition -->
+    <Hero {...homeHero} />
+    <!-- <CTA {...homeHero} /> -->
+    <!-- // 2. Trust Indicators (logos) -->
+    <Brands {...trustedPartners} />
+    <!-- // 3. What You Offer (key benefits) -->
+    <Features />
+    <!-- // 4. Social Proof (user love) -->
+    <Testimonials />
+    <!-- // 5. Plans & Packages -->
+    <Pricing />
+    <!-- // 6. Objection Handling (FAQ) -->
+    <QnASection faqs={faqs} {...faqSectionHeader} />
+    <!-- // 7. Final Call-to-Action -->
+    <CTA />
+  </main>
+</Layout>

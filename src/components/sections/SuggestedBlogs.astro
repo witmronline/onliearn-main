@@ -1,0 +1,52 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import type { CollectionEntry } from "astro:content";
+import { getSuggestedPosts } from "@/lib/posts";
+import { cnWith } from "@/utils";
+
+import BlogCard from "../card/BlogCard";
+
+type Props = HTMLAttributes<"section"> & {
+  slug: string;
+  posts: CollectionEntry<"blog">[];
+  tags?: string[];
+  class: string;
+};
+
+const {
+  class: className,
+  slug: currentSlug,
+  tags,
+  ...props
+} = Astro.props as Props;
+
+// Format posts for UI
+const relatedPosts = (await getSuggestedPosts(currentSlug, tags)).map(
+  (post) => ({
+    ...post.data,
+    image: post.data.heroImage ?? "",
+    url: `/blog/${post.slug}`,
+  })
+);
+---
+
+<section
+  class={cnWith({ semantic: "debugBox", extra: [className] })}
+  {...props}
+>
+  <div class={cnWith({ semantic: "container-sm" })}>
+    {/* Heading */}
+    <div class="mb-6 pb-3 md:pb-6">
+      <h2 class="text-base-content text-2xl font-bold md:text-[28px]">
+        Related posts
+      </h2>
+    </div>
+
+    {/* Post Grid */}
+    <div
+      class="post-grid grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+    >
+      {relatedPosts.map((post) => <BlogCard variant="compact" {...post} />)}
+    </div>
+  </div>
+</section>

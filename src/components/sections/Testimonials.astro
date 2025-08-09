@@ -1,0 +1,97 @@
+---
+import SectionHeader from "../layout/SectionHeader";
+import TestimonialCard from "../card/TestimonialCard";
+import type { Props as TestimonialCardProps } from "../card/TestimonialCard";
+
+export type SectionHeaderProps = {
+  title: string;
+  subtitle?: string;
+  description?: string;
+};
+
+export type Testimonial = {
+  name: string;
+  quote: string;
+  title?: string;
+  avatar?: string;
+  company?: string;
+};
+
+import {
+  sectionHeader as defaultHeader,
+  testimonials as defaultTestimonials,
+} from "@/config/testimonials";
+
+import { cnWith } from "@/utils";
+
+// Accept props from user, fallback to defaults
+const {
+  sectionHeader = defaultHeader,
+  testimonials = defaultTestimonials,
+  class: className,
+  ...rest
+} = Astro.props;
+---
+
+<section
+  class={cnWith({
+    semantic: ["debugBox"],
+    extra: [
+      "relative max-w-7xl mx-auto px-6 sm:px-8 lg:px-12",
+      className,
+      rest?.["class:list"],
+    ].filter(Boolean),
+  })}
+  {...rest}
+>
+  <!-- Premium Glow Background -->
+  <div aria-hidden class="pointer-events-none absolute inset-0 z-0">
+    <div
+      class="absolute -top-24 -left-36 w-[300px] h-[300px] rounded-full 
+             bg-gradient-to-br from-primary/30 to-secondary/20 
+             blur-3xl opacity-25 animate-pulse-slow"
+    ></div>
+    <div
+      class="absolute -bottom-24 -right-36 w-[260px] h-[260px] rounded-full 
+             bg-gradient-to-tr from-secondary/20 to-primary/10 
+             blur-3xl opacity-20 animate-pulse-slower"
+    ></div>
+  </div>
+
+  <div
+    class={cnWith({
+      semantic: ["container-sm"],
+      extra: ["relative z-10"],
+    })}
+  >
+    <!-- Section Header -->
+    <SectionHeader
+      {...sectionHeader}
+      class="mb-14 text-center max-w-2xl mx-auto text-primary/90 dark:text-primary-light"
+    />
+
+    <!-- Testimonial Grid -->
+    <div
+      class="mx-auto grid max-w-6xl grid-cols-1 gap-10 sm:grid-cols-2 md:grid-cols-3"
+      role="list"
+      aria-label="Customer testimonials"
+    >
+      {testimonials.map((item: TestimonialCardProps, i) => (
+        <TestimonialCard
+          {...item}
+          key={`testimonial-${i}`}
+          class={cnWith({
+            extra: [
+              "bg-gradient-to-br from-base-200/70 via-base-100/50 to-base-200/70",
+              "backdrop-blur-lg rounded-3xl border border-base-300/30",
+              "shadow-lg hover:shadow-2xl hover:-translate-y-2",
+              "transition-transform duration-300 ease-in-out",
+              "flex flex-col justify-between",
+              "p-8",
+            ],
+          })}
+        />
+      ))}
+    </div>
+  </div>
+</section>

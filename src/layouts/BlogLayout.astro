@@ -1,0 +1,176 @@
+---
+export const prerender = true;
+
+import type { CollectionEntry } from "astro:content";
+import siteConfig from "site.config";
+import { cnWith } from "@/utils";
+import { blogIndexMeta } from "@/data/blog";
+
+// Components
+import Layout from "./Layout.astro";
+import Search from "@/components/base/Search";
+import BlogCard from "@/components/card/BlogCard";
+import Pagination from "@/components/base/Pagination";
+import CategoryMenu from "@/components/layout/CategoryMenu";
+import SubscribeForm from "@/components/forms/SubscribeForm";
+import SocialIcons from "@/components/base/SocialIcons";
+import CardGrid from "@/components/layout/CardGrid";
+
+// Types
+interface BlogPost extends CollectionEntry<"blog"> {}
+interface PageMeta {
+  currentPage: number;
+  lastPage: number;
+  url: {
+    first: string | null;
+    prev: string | null;
+    next: string | null;
+    last: string | null;
+  };
+}
+
+// Props from Astro
+const {
+  page,
+  posts: paginatedPosts,
+  filterType,
+  filterValue,
+} = Astro.props as {
+  page: PageMeta;
+  posts: BlogPost[];
+  filterType?: "category" | "tag";
+  filterValue?: string;
+};
+
+const isFiltered = filterType && filterValue;
+const isPaginated = page.currentPage > 1;
+const hasPosts = paginatedPosts.length > 0;
+
+// Format posts for UI
+const posts = paginatedPosts.map((post) => ({
+  ...post.data,
+  // title: post.data.title,
+  // pub
+  // category: post.data.category ?? "",
+  // description: post.data.description ?? "",
+  image: post.data.heroImage ?? "",
+  url: `/blog/${post.slug}`,
+}));
+---
+
+<Layout meta={{ ...blogIndexMeta }}>
+  <main class={cnWith({ semantic: "main" })}>
+    
+    <!-- Header & Filters -->
+    <section class={cnWith({ semantic: "debugBox" })}>
+      <div class={cnWith({ semantic: ["container-xs"] })}>
+        <div class="space-y-6">
+          <div class="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <!-- <Search class="w-full sm:order-2 sm:max-w-sm" client:load /> -->
+
+            <h1 class={cnWith({ text: "h2" })}>
+              {isFiltered
+                ? `Posts ${
+                    filterType === "category" ? "in the category" : "tagged with"
+                  } “${filterValue}”`
+                : "All Blog"}
+            </h1>  
+          </div>
+
+          <div class="space-y-4">
+
+            
+            <p class={cnWith({ text: "small" })}>
+              Currated Insight
+            </p>
+            
+            <CategoryMenu currentCategory={filterType === "category" ? filterValue : ""} />
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- Hero + Sidebar (Only on First Page with Posts) -->
+    {!isPaginated && hasPosts && (
+      <section class={cnWith({ semantic: "debugBox" })}>
+        <div class={cnWith({ semantic: "container-xs" })}>
+          <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 md:gap-10 lg:grid-cols-12">
+            <div class="lg:col-span-8">
+              <BlogCard variant="hero" {...posts[0]} />
+            </div>
+
+            <div class="space-y-6 lg:col-span-4">
+              <!-- Subscribe Card -->
+              <div class={cnWith({
+                background: "card",
+                extra: [
+                  "max-w-3xl", "mx-auto",
+                  "space-y-4 md:space-y-6",
+                  "p-4 md:p-6",
+                  "rounded-3xl"
+                ],
+              })}>
+                <h3 class="font-poppins text-base-content text-[1.25rem] font-semibold tracking-tight md:text-[1.5rem]">
+                  Stay Updated with Our Best Money Tips
+                </h3>
+
+                <p class="text-base-content/70 text-[0.95rem] leading-relaxed">
+                  Weekly insights, expert tips, and handpicked tools to help you earn online — sent straight to your inbox.
+                </p>
+
+                <SubscribeForm class="flex w-full max-w-xl flex-col gap-3 sm:flex-row" />
+
+                <p class="text-base-content/50 text-[11px] font-medium tracking-wide">
+                  No spam. Unsubscribe anytime.
+                </p>
+              </div>
+
+              <!-- Social Icons -->
+              {siteConfig.social?.length > 0 && (
+                <div class={cnWith({ background: "card", extra: ["p-4 md:p-6","rounded-3xl"] })}>
+                  <SocialIcons
+                    class="flex flex-wrap justify-between gap-4"
+                    items={siteConfig.social.slice(0, 4)}
+                  />
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+    )}
+
+    <!-- Grid of Posts (Excluding Hero Post if on First Page) -->
+    {paginatedPosts.length > (isPaginated ? 0 : 1) && (
+      <section class={cnWith({ semantic: "debugBox" })}>
+        <div class={cnWith({ semantic: "container-xs" })}>
+          <CardGrid
+            type="blogs"
+            items={posts.slice(isPaginated ? 0 : 1)}
+          />
+        </div>
+      </section>
+    )}
+
+    <!-- No Posts Found -->
+    {!hasPosts && (
+      <section class={cnWith({ semantic: "debugBox" })}>
+        <div class={cnWith({ semantic: "container-xs" })}>
+          <div class="py-20 text-center text-base-content/60 italic">
+            No posts found. Try a different filter or check back later.
+          </div>
+        </div>
+      </section>
+    )}
+
+    <!-- Pagination Footer -->
+    <section class={cnWith({ semantic: "debugBox" })}>
+      <div class={cnWith({ semantic: "container-xs", extra:  ['pt-6 sm:pt-8 md:pt-10 lg:pt-12'] })}>
+        <Pagination page={page as PageMeta} />
+      </div>
+    </section>
+
+  </main>
+</Layout>
+

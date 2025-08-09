@@ -1,0 +1,74 @@
+---
+export const prerender = true;
+
+import { homeMeta } from "../meta/meta";
+import { cnWith } from "@utils";
+
+import Button from "@/components/base/Button";
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout meta={{ ...homeMeta, title: "You're Subscribed!" }}>
+  <main
+    role="main"
+    class={cnWith({
+      semantic: "main",
+      extra: ["relative"],
+    })}
+  >
+<section class="max-w-3xl mx-auto px-4 py-12">
+  <h2>Myscrie: The Hidden Series</h2>
+  <h2 class="text-3xl font-bold mb-6 text-center">🎙️ Myscrie: Mystery Voiceover Scripts</h2>
+
+  <p class="mb-10 text-center text-lg text-gray-400">
+    Original scripts blending science, mystery, and psychological intrigue.
+    Written for YouTubers who need voice-ready content that stands out.
+  </p>
+
+  <div class="space-y-10">
+    <!-- Script 1 -->
+    <div class="bg-base-200 rounded-xl p-6 shadow-md">
+      <h3 class="text-xl font-semibold mb-2">
+        🧠 The Scientific Theories That Accidentally Prove Demons Might Be Real
+      </h3>
+      <p class="mb-4 text-sm text-gray-300">
+        What if modern science already explains the existence of entities we can’t see?
+        This script connects real physics, perception, and energy theory with eerie stories — all grounded in truth.
+      </p>
+      <a
+        href="/scripts/demons-science-script.pdf"
+        class="btn btn-sm btn-outline"
+        download
+      >
+        📄 View Full Script
+      </a>
+    </div>
+
+    <!-- Script 2 -->
+    <div class="bg-base-200 rounded-xl p-6 shadow-md">
+      <h3 class="text-xl font-semibold mb-2">
+        ⏳ Is Time Travel Actually Possible — And Are We Already Doing It?
+      </h3>
+      <p class="mb-4 text-sm text-gray-300">
+        From Einstein’s relativity to quantum entanglement, this script explores how time may already be bending — and what that means for the future.
+      </p>
+      <a
+        href="/scripts/time-travel-script.pdf"
+        class="btn btn-sm btn-outline"
+        download
+      >
+        📄 View Full Script
+      </a>
+    </div>
+  </div>
+
+  <div class="text-center mt-12">
+    <h4 class="text-lg font-medium mb-2">📬 Want custom scripts like these?</h4>
+    <a href="/contact" class="btn btn-primary btn-wide">
+      ✍️ Hire Me for Voiceover Scripts
+    </a>
+  </div>
+</section>
+
+  </main>
+</Layout>

@@ -1,0 +1,170 @@
+---
+import type { CollectionEntry } from "astro:content";
+
+// Layout & UI
+import Layout from "@/layouts/Layout.astro";
+import Container from "@/components/layout/Container";
+import ResourceGrid from "@/components/layout/Resources";
+import SearchWrapper from "@/components/base/SearchWrapper";
+import { resources } from "@/config/resources";
+import Image from "astro/components/Image.astro";
+
+// Types
+interface Props {
+  type: "courses" | "tools" | "themes";
+}
+
+interface FeaturedItem {
+  title: string;
+  description?: string;
+  image?: string;
+  href?: string;
+}
+
+const { type } = Astro.props as Props;
+
+// Load resource sections
+const dataMap = {
+  ...resources,
+};
+
+const selectedItem = dataMap[type as keyof typeof dataMap]; // ✅ No error
+const { title, description, image } = selectedItem;
+
+// Get the rest (non-selected sections)
+const { [type]: _, ...restData }: { [key: string]: FeaturedItem } = dataMap;
+---
+
+<Layout>
+  <Container
+    as="main"
+    preset="pageStack"
+    aria-labelledby="resources-page-heading"
+  >
+    <!-- Hero Section -->
+    <Container as="section">
+      <Container preset="container">
+        <div class="grid grid-cols-1 items-center gap-12 md:grid-cols-2">
+          <!-- Text Content -->
+          <div
+            class="mx-auto max-w-xl space-y-6 text-center md:mx-0 md:text-left"
+          >
+            <h1
+              class="text-4xl font-extrabold tracking-tight md:text-5xl lg:text-6xl"
+            >
+              {title}
+            </h1>
+            <p class="text-base-content/70 text-lg md:text-xl">
+              {description}
+            </p>
+
+            <!-- Desktop Search -->
+            <div class="mt-6 hidden md:block">
+              <SearchWrapper type={type} client:load />
+            </div>
+          </div>
+
+          <!-- Hero Image -->
+          <div class="flex justify-center md:justify-end">
+            <div
+              class="ring-base-300 relative aspect-video w-full max-w-[640px] overflow-hidden rounded-2xl shadow-xl ring-1"
+            >
+              {
+                image ? (
+                  <Image
+                    src={image}
+                    alt={`${title} preview`}
+                    width={1280}
+                    height={720}
+                    class="h-full w-full object-cover"
+                  />
+                ) : (
+                  <div class="bg-base-200 text-base-content/50 flex h-full w-full items-center justify-center">
+                    No Image Available
+                  </div>
+                )
+              }
+            </div>
+          </div>
+
+          <!-- Mobile Search -->
+          <div class="mt-6 w-full px-4 md:hidden">
+            <SearchWrapper type={type} client:load />
+            <div class="bg-base-300/50 mt-6 h-px w-full"></div>
+          </div>
+        </div>
+      </Container>
+    </Container>
+
+    <!-- Resource Section -->
+    <Container id="resources" as="section">
+      <Container preset="container">
+        <div class="grid gap-8 lg:grid-cols-4">
+          <!-- Main Grid -->
+          <div class="col-span-3">
+            <ResourceGrid client:load type={type} />
+          </div>
+
+          <!-- Sidebar -->
+          <aside class="hidden lg:col-span-1 lg:block">
+            <div class="sticky top-24 space-y-6">
+              {
+                Object.entries(restData).map(([key, item]) => {
+                  if (!item) return null;
+
+                  return (
+                    <div class="space-y-3">
+                      <h3 class="text-base-content text-[1.05rem] font-semibold tracking-tight capitalize">
+                        Top {key}
+                      </h3>
+
+                      <div
+                        variant="default"
+                        class="group relative flex gap-4 overflow-hidden p-3 card-default"
+                      >
+                        {item.image ? (
+                          <img
+                            src={item.image}
+                            alt={item.title}
+                            width={56}
+                            height={56}
+                            class="ring-base-100 h-14 w-14 flex-shrink-0 rounded-lg object-cover ring-1"
+                            loading="lazy"
+                          />
+                        ) : (
+                          <div class="bg-base-200 text-base-content/50 flex h-14 w-14 items-center justify-center rounded-lg text-sm">
+                            No Image
+                          </div>
+                        )}
+
+                        <div class="flex min-w-0 flex-1 flex-col justify-between">
+                          <div class="min-w-0">
+                            <p class="text-base-content truncate text-sm font-semibold">
+                              {item.title}
+                            </p>
+                            {item.description && (
+                              <p class="text-base-content/70 mt-1 line-clamp-2 text-xs">
+                                {item.description}
+                              </p>
+                            )}
+                          </div>
+
+                          <a
+                            href={item.href || "#"}
+                            class="btn btn-xs btn-outline btn-primary mt-3 w-fit"
+                          >
+                            View
+                          </a>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })
+              }
+            </div>
+          </aside>
+        </div>
+      </Container>
+    </Container>
+  </Container>
+</Layout>

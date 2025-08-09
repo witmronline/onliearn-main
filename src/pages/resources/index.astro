@@ -1,0 +1,43 @@
+---
+export const prerender = true;
+
+// Layout & UI
+import Layout from "@/layouts/Layout.astro";
+import Container from "@/components/layout/Container";
+
+// Sections
+import Features from "@/components/sections/Features.astro";
+import QnASection from "@/components/sections/QnASection.astro";
+
+// Config
+import {
+  faqSectionHeader,
+  faqs,
+  sectionHeader,
+  resources,
+} from "@/config/resources";
+---
+
+<Layout>
+  <Container
+    preset="pageStack"
+    as="main"
+    aria-labelledby="resources-page-heading"
+  >
+    <!-- 1. Resources Overview Section -->
+    <Features
+      sectionHeader={sectionHeader}
+      features={resources}
+      aria-label="Premium online resources"
+    />
+
+    <!-- 2. Frequently Asked Questions Section -->
+    <QnASection
+      id="resources-faq"
+      aria-label="Frequently asked questions about our resources"
+      title={faqSectionHeader.title}
+      subtitle={faqSectionHeader.subtitle}
+      faqs={faqs}
+    />
+  </Container>
+</Layout>

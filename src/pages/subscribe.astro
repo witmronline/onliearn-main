@@ -1,0 +1,122 @@
+---
+export const prerender = true;
+
+import Layout from "../layouts/Layout.astro";
+import SubscribeForm from "@/components/forms/SubscribeForm";
+import { subscribePageData } from "../data/subscribe";
+import { cnWith } from "@utils";
+
+const { meta, heading, subheading, form, benefits, logos } = subscribePageData;
+const hasBenefits = benefits.length > 0;
+const hasLogos = logos.length > 0;
+---
+
+<Layout meta={meta}>
+  <main role="main" class={cnWith({ semantic: "main" })}>
+    <section
+      class={cnWith({
+        semantic: "container-sm",
+        extra: ["space-y-6 max-w-3xl text-start"],
+      })}
+    >
+      <h1
+        set:html={heading}
+        class="text-base-content font-outfit text-4xl font-bold"
+      />
+      <p class="text-base-content/80 text-lg leading-relaxed">{subheading}</p>
+    </section>
+
+    <section
+      class={cnWith({
+        semantic: "container-sm",
+        extra: ["mt-12 grid grid-cols-1 gap-8 sm:grid-cols-2 items-start"],
+      })}
+    >
+      <!-- Subscribe Form Panel -->
+      <div
+        class={cnWith({
+          background: "card",
+          extra: [
+            "w-full rounded-xl border border-base-300/30 bg-base-200/40 p-6 shadow-sm",
+          ],
+        })}
+      >
+        <h2 class="text-base-content mb-4 text-lg font-semibold">
+          Get Exclusive Updates
+        </h2>
+        <p class="text-base-content/70 mb-6 text-sm leading-relaxed">
+          Be the first to know when we launch new tools, blog posts, or
+          monetization tips.
+        </p>
+
+        <SubscribeForm class="w-full" submitText={form.submitText} />
+      </div>
+
+      <!-- Benefits & Logos -->
+      <div class="space-y-6">
+        {
+          hasBenefits && (
+            <div
+              class={cnWith({
+                background: "panel",
+                extra: [
+                  "border-base-300/20 bg-base-100 rounded-xl border p-5 shadow-sm",
+                ],
+              })}
+            >
+              <h3 class="text-base-content mb-4 text-base font-semibold">
+                Why Join?
+              </h3>
+              <ul class="text-base-content/80 grid gap-3 text-sm">
+                {benefits.map((benefit) => (
+                  <li class="flex items-start gap-3">
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                      class="text-accent mt-1 size-5 flex-shrink-0"
+                      aria-hidden="true"
+                    >
+                      <path
+                        fill-rule="evenodd"
+                        d="M8.603 3.799A4.49 4.49 0 0 1 12 2.25c1.357 0 2.573.6 3.397 1.549a4.49 4.49 0 0 1 3.498 1.307 4.491 4.491 0 0 1 1.307 3.497A4.49 4.49 0 0 1 21.75 12a4.49 4.49 0 0 1-1.549 3.397 4.491 4.491 0 0 1-1.307 3.497 4.491 4.491 0 0 1-3.497 1.307A4.49 4.49 0 0 1 12 21.75a4.49 4.49 0 0 1-3.397-1.549 4.49 4.49 0 0 1-3.498-1.306 4.491 4.491 0 0 1-1.307-3.498A4.49 4.49 0 0 1 2.25 12c0-1.357.6-2.573 1.549-3.397a4.49 4.49 0 0 1 1.307-3.497 4.49 4.49 0 0 1 3.497-1.307Zm7.007 6.387a.75.75 0 1 0-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 0 0-1.06 1.06l2.25 2.25a.75.75 0 0 0 1.14-.094l3.75-5.25Z"
+                        clip-rule="evenodd"
+                      />
+                    </svg>
+                    <span>{benefit}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+
+        {
+          hasLogos && (
+            <div
+              class={cnWith({
+                background: "panel",
+                extra: [
+                  "border-base-300/20 bg-base-100 flex flex-wrap items-center justify-center gap-6 rounded-xl border p-4 opacity-80 shadow-sm grayscale transition hover:grayscale-0",
+                ],
+              })}
+            >
+              {logos.map((logo) => (
+                <img
+                  src={logo.src}
+                  alt={logo.alt}
+                  class="h-8 max-w-[100px]"
+                  loading="lazy"
+                />
+              ))}
+            </div>
+          )
+        }
+
+        <p class="text-base-content/60 text-sm italic">
+          No fluff. Just tools, strategies, and ideas that help you grow.
+        </p>
+      </div>
+    </section>
+  </main>
+</Layout>

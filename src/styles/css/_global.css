@@ -1,0 +1,154 @@
+@import "tailwindcss";
+@plugin "daisyui";
+@plugin "@tailwindcss/typography";
+
+@plugin "daisyui/theme" {
+  name: "onliearnlight";
+  default: true;
+  prefersdark: false;
+  color-scheme: "light";
+
+  --color-base-100: #e2dfd2; /* Page BG */
+  --color-base-200: #f3f1eb; /* Card BG */
+  --color-base-300: #eae7df; /* Card Border */
+  /* // --color-base-300: rgba(250, 249, 246, 80); Card Border */
+  --color-base-content: oklch(23% 0.01 260); /* Text */
+
+  /* --color-base-100: oklch(100% 0 0); */
+  /* --color-base-200: oklch(98% 0 0); */
+  /* --color-base-300: oklch(95% 0 0); */
+  /* --color-base-content: oklch(21% 0.006 285.885); */
+
+  --color-primary: #059669;
+  --color-primary-content: oklch(98% 0.01 240);
+
+  --color-secondary: #0284c7;
+  --color-secondary-content: oklch(98% 0.01 240);
+
+  --color-accent: #fbbf24;
+  --color-accent-content: oklch(15% 0.02 60);
+
+  --color-neutral: oklch(95% 0.008 270);
+  --color-neutral-content: oklch(20% 0.01 270);
+
+  --color-info: oklch(74% 0.16 232.661);
+  --color-info-content: oklch(29% 0.066 243.157);
+  --color-success: oklch(76% 0.177 163.223);
+  --color-success-content: oklch(37% 0.077 168.94);
+  --color-warning: oklch(82% 0.189 84.429);
+  --color-warning-content: oklch(41% 0.112 45.904);
+  --color-error: oklch(71% 0.194 13.428);
+  --color-error-content: oklch(27% 0.105 12.094);
+
+  --radius-selector: 1rem;
+  --radius-field: 2rem;
+  --radius-box: 1rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@plugin "daisyui/theme" {
+  name: "onliearndark";
+  default: false;
+  prefersdark: false;
+  color-scheme: "dark";
+
+  --color-base-100: oklch(20.84% 0.008 17.911);
+  --color-base-200: oklch(18.522% 0.007 17.911);
+  --color-base-300: oklch(16.203% 0.007 17.911);
+  --color-base-content: oklch(83.768% 0.001 17.911);
+
+  --color-primary: #34d399;
+  --color-primary-content: oklch(14% 0.005 160);
+  --color-secondary: #0ea5e9;
+  --color-secondary-content: oklch(95% 0.015 240);
+  --color-accent: #facc15;
+  --color-accent-content: oklch(12% 0.01 50);
+  --color-neutral: oklch(12% 0.007 270);
+  --color-neutral-content: oklch(93% 0.008 270);
+  --color-info: oklch(72.06% 0.191 231.6);
+  --color-info-content: oklch(0% 0 0);
+  --color-success: oklch(64.8% 0.15 160);
+  --color-success-content: oklch(0% 0 0);
+  --color-warning: oklch(84.71% 0.199 83.87);
+  --color-warning-content: oklch(0% 0 0);
+  --color-error: oklch(71.76% 0.221 22.18);
+  --color-error-content: oklch(0% 0 0);
+
+  --radius-selector: 1rem;
+  --radius-field: 2rem;
+  --radius-box: 1rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+/* ✅ Then you can write custom logic */
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+@layer base {
+  .no-select * {
+    user-select: none !important;
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .motion-safe\:hover\:scale-102:hover {
+      transform: none !important;
+    }
+    .motion-safe\:animate-entrance {
+      animation: none !important;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Disable hover scaling */
+  .motion-safe\:hover\:scale-102:hover {
+    transform: none !important;
+  }
+
+  /* Disable hover lift */
+  .motion-safe\:hover\:-translate-y-1:hover {
+    transform: none !important;
+  }
+
+  /* Disable entrance animations */
+  .motion-safe\:animate-entrance {
+    animation: none !important;
+  }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* @layer utilities {
+  .motion-safe\:animate-entrance {
+    @apply motion-safe:animate-fade-in;
+  }
+  .motion-safe\:hover\:scale-102:hover {
+    @apply motion-safe:hover:scale-[1.02];
+  }
+  .motion-safe\:hover\:-translate-y-1:hover {
+    @apply motion-safe:hover:-translate-y-1;
+  }
+} */

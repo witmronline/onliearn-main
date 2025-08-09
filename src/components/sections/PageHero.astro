@@ -1,0 +1,54 @@
+---
+// PageHero.astro
+import Button from '../base/Button';
+import Section from '../layout/Section';
+
+export interface Props {
+  data: {
+    label: string;
+    heading: string;
+    description: string;
+    cta?: { label: string; href: string };
+  };
+}
+
+const { data } = Astro.props;
+---
+
+<Section aria-labelledby="page-hero-heading">
+  <div class="mx-auto max-w-3xl text-center">
+    {data.label && (
+      <p
+        set:html={data.label}
+        class="text-base-content/60 mb-3 text-sm tracking-wide uppercase"
+      />
+    )}
+
+    {data.heading && (
+      <h1
+        id="page-hero-heading"
+        set:html={data.heading}
+        class="text-base-content text-4xl leading-tight font-semibold md:text-5xl"
+      />
+    )}
+
+    {data.description && (
+      <p
+        set:html={data.description}
+        class="text-base-content/70 mt-4 text-lg"
+      />
+    )}
+
+    {Array.isArray(data.cta) && data.cta.length > 0 && (
+      <div class="mt-6 flex justify-center flex-wrap gap-4">
+        {data.cta.map((item) => (
+          <a href={item.href}>
+            <Button class="rounded-full px-5 py-2.5 text-sm font-medium">
+              {item.label}
+            </Button>
+          </a>
+        ))}
+      </div>
+    )}
+  </div>
+</Section>

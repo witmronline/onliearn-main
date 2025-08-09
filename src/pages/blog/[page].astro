@@ -1,0 +1,70 @@
+---
+/**
+ * Enable prerendering for this page.
+ * This ensures the page is statically generated at build time for optimal performance.
+ */
+export const prerender = true;
+
+import siteConfig from "../../../site.config";
+
+import { getAllPosts } from "@/lib/posts";
+import BlogLayout from "../../layouts/BlogLayout.astro";
+import type { CollectionEntry } from "astro:content";
+
+/**
+ * Represents a blog post entry fetched from Astro's content collection.
+ */
+interface BlogPost extends CollectionEntry<"blog"> {}
+
+/**
+ * Generic interface describing the shape of a paginated response.
+ *
+ * @template T - The type of items contained in the pagination.
+ */
+interface PaginatedPage<T> {
+  /** Array of items for the current page */
+  data: T[];
+
+  /** Current page number */
+  currentPage: number;
+
+  /** Total number of available pages */
+  totalPages: number;
+
+  // Add other pagination metadata fields as needed
+}
+
+/**
+ * Props expected by this page component.
+ */
+interface Props {
+  /** The current paginated page containing blog posts and pagination info */
+  page: PaginatedPage<BlogPost>;
+}
+
+/**
+ * Generates all static paths for paginated blog pages.
+ *
+ * Utilizes Astro's paginate helper function to split the full list of posts
+ * into pages with a fixed number of items per page (`PAGE_SIZE`).
+ *
+ * @param paginate - The pagination function provided by Astro.
+ * @returns An array of paths corresponding to each paginated page.
+ */
+export async function getStaticPaths({
+  paginate,
+}: {
+  paginate: (items: BlogPost[], options: { pageSize: number }) => any;
+}) {
+  return paginate(await getAllPosts(), { pageSize: siteConfig.pagination.blog });
+}
+
+/**
+ * Extract the current page data from Astro's props with proper typing.
+ *
+ * This type assertion helps TypeScript understand the structure of `Astro.props`.
+ */
+const { page } = Astro.props as Props;
+---
+
+<BlogLayout {...{ page, posts: page.data }} />

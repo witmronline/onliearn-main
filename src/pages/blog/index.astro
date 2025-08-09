@@ -1,0 +1,15 @@
+---
+/**
+ * @fileoverview
+ * Entry route for blog pagination.
+ *
+ * Features:
+ * - Enables static prerendering.
+ * - Redirects to the first paginated blog page (`/blog/1`).
+ */
+
+export const prerender = true;
+
+// Redirect to the first page of the blog listing
+return Astro.rewrite("/blog/1");
+---

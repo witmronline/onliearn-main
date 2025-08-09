@@ -1,0 +1,40 @@
+---
+/**
+ * @fileoverview
+ * Astro dynamic route for rendering blog listings filtered by a specific tag.
+ *
+ * Features:
+ * - Static prerendering enabled for all unique tags.
+ * - Dynamic routing using `[tag]` param in the URL.
+ * - Redirects to the first page of the tag-specific listing.
+ * - Returns 404 if `tag` is missing or invalid.
+ *
+ * Exports:
+ * - `prerender`: enables static generation.
+ * - `getStaticPaths()`: defines all valid tag-based paths for build time.
+ * - Default export: a redirect to the paginated tag view (`/blog/tag/[tag]/1`).
+ */
+
+export const prerender = true;
+
+import { getUniqueValues } from "@/lib/posts";
+
+/**
+ * Generates static paths for all blog tags.
+ *
+ * This function ensures that pages are built for each unique blog tag.
+ *
+ * @returns {Promise<{ params: { tag: string } }[]>}
+ */
+export async function getStaticPaths() {
+  const tags = await getUniqueValues("tags");
+  return tags.map(({ slug }) => ({ params: { tag: slug } }));
+}
+
+// Extract the tag param from the route
+const { tag } = Astro.params;
+
+// Redirect to the first page of the tag listing
+
+return Astro.rewrite(`/blog/tags/${tag}/1`);
+---

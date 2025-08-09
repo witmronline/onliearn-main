@@ -1,0 +1,85 @@
+---
+import Container from "../layout/Container";
+import QuestionCard from "../card/QuestionCard";
+
+// FAQ item type
+interface FAQItem {
+  question: string;
+  answer: string;
+}
+
+// Props type
+interface QnAProps {
+  title?: string;
+  faqs?: FAQItem[];
+  class?: string;
+  [key: string]: any;
+}
+
+// Safe destructure with defaults
+const {
+  title = "Frequently Asked Questions",
+  faqs = [],
+  class: className,
+  ...rest
+}: QnAProps = Astro.props;
+
+import { cnWith } from "@/utils";
+---
+
+<section
+  class={cnWith({
+    semantic: ["debugBox"],
+    extra: [
+      "relative py-20 sm:py-24",
+      className,
+      rest?.["class:list"],
+    ].filter(Boolean),
+  })}
+>
+  <!-- Subtle layered background glows for rich depth -->
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-base-200/40 via-base-100/60 to-base-100 blur-[100px] opacity-50"
+  ></div>
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-0 -z-20 bg-gradient-to-tr from-primary/10 to-secondary/5 opacity-30"
+  ></div>
+
+  <div
+    class={cnWith({
+      semantic: ["container-sm"],
+      extra: ["relative z-10"],
+    })}
+  >
+    <div class="mx-auto max-w-4xl space-y-10 md:space-y-16">
+      <h2
+        class="text-center text-4xl font-extrabold tracking-tight leading-tight
+               bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent
+               drop-shadow-sm"
+      >
+        {title}
+      </h2>
+
+      <div class="space-y-6 md:space-y-8">
+        {faqs.map((item, i) => (
+          <QuestionCard
+            key={`faq-${i}`}
+            question={item.question}
+            answer={item.answer}
+            defaultOpen={i === 0}
+            class={cnWith({
+              extra: [
+                "rounded-3xl bg-base-200/70 backdrop-blur-xl border border-base-300/40",
+                "shadow-md shadow-black/10 hover:shadow-lg hover:shadow-primary/30",
+                "hover:-translate-y-1 transition-transform duration-300 ease-in-out",
+                "px-8 py-6",
+              ],
+            })}
+          />
+        ))}
+      </div>
+    </div>
+  </div>
+</section>

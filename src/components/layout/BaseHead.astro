@@ -1,0 +1,196 @@
+---
+import "@/styles/css/_global.css";
+
+import siteConfig from "../../../site.config";
+
+// Merge config safely and clearly
+const metaDefaults = {
+  ...(siteConfig.site ?? {}),
+  ...(siteConfig.branding ?? {}),
+  ...(siteConfig.schema ?? {}),
+  ...(siteConfig.seo ?? {}),
+};
+
+interface Props {
+  type?: string;
+  title?: string;
+  description?: string;
+  image?: string;
+  canonicalURL?: string;
+  siteURL?: string;
+  siteTitle?: string;
+  siteDescription?: string;
+  pubDate?: string;
+  updatedDate?: string;
+  authorName?: string;
+  authorSameAs?: string[];
+  webSiteSchema?: string;
+  personSchema?: string;
+  tags?: string[];
+  sourceScripts?: string[];
+}
+
+// Destructure Astro.props with fallbacks to metaDefaults
+const props = Astro.props as Props;
+const {
+  type,
+  title = metaDefaults.title,
+  description = metaDefaults.description,
+  image = metaDefaults.ogImage,
+  canonicalURL = metaDefaults.url,
+  siteURL = metaDefaults.url,
+  siteTitle = metaDefaults.title,
+  siteDescription = metaDefaults.description,
+  pubDate,
+  updatedDate,
+  authorName = metaDefaults.authorName,
+  authorSameAs = metaDefaults.authorSameAs,
+  webSiteSchema = metaDefaults.webSiteSchema,
+  personSchema = metaDefaults.personSchema,
+  tags = metaDefaults.tags,
+  sourceScripts = metaDefaults.sourceScripts,
+} = props;
+
+// Set base URL for resolving full URLs
+const base = Astro.site ?? metaDefaults.url;
+const resolvedCanonicalURL =
+  canonicalURL ?? new URL(Astro.url.pathname, base).href;
+const resolvedImageURL = new URL(image, base).href;
+const rssUrl = new URL("rss.xml", base).href;
+const siteMapUrl = new URL("sitemap-index.xml", base).href;
+
+// Structured Data
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": webSiteSchema,
+      name: siteTitle,
+      ...(siteDescription && { description: siteDescription }),
+      url: siteURL,
+      publisher: {
+        "@type": "Person",
+        "@id": personSchema,
+        name: authorName,
+        url: siteURL,
+        ...(authorSameAs?.length ? { sameAs: authorSameAs } : {}),
+      },
+    },
+    ...(type
+      ? [
+          {
+            "@type": type,
+            "@id": resolvedCanonicalURL,
+            url: resolvedCanonicalURL,
+            name: title,
+            headline: title,
+            ...(description && { description }),
+            ...(tags?.length ? { keywords: tags.join(", ") } : {}),
+            isPartOf: { "@id": webSiteSchema },
+            ...(pubDate && { datePublished: pubDate }),
+            ...(updatedDate && { dateModified: updatedDate }),
+            author: {
+              "@type": "Person",
+              "@id": personSchema,
+              name: authorName,
+            },
+          },
+        ]
+      : []),
+  ],
+};
+---
+
+<!-- Essential Meta -->
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="apple-mobile-web-app-title" content="Onlinearn" />
+<meta name="generator" content={Astro.generator} />
+
+<!-- Favicons -->
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="manifest" href="/site.webmanifest">
+
+<!-- Canonical, Sitemap, RSS -->
+<link rel="canonical" href={resolvedCanonicalURL} />
+<link rel="sitemap" type="application/xml" href={siteMapUrl} />
+<link
+  rel="alternate"
+  type="application/rss+xml"
+  title={siteTitle}
+  href={rssUrl}
+/>
+
+<!-- Primary Meta -->
+<title>{title}</title>
+<meta name="title" content={title} />
+<meta name="description" content={description} />
+<meta name="author" content={authorName} />
+{Array.isArray(tags) && tags.length > 0 && (
+  <meta name="keywords" content={tags.join(", ")} />
+)}
+
+<!-- Open Graph -->
+<meta
+  property="og:type"
+  content={type === "BlogPosting" ? "article" : "website"}
+/>
+<meta property="og:url" content={resolvedCanonicalURL} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:image" content={resolvedImageURL} />
+
+<!-- Twitter -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:url" content={resolvedCanonicalURL} />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={resolvedImageURL} />
+
+<!-- Google Site Verification -->
+{
+  metaDefaults.googleVerificationToken && (
+    <meta
+      name="google-site-verification"
+      content={metaDefaults.googleVerificationToken}
+    />
+  )
+}
+
+<!-- JSON-LD Structured Data -->
+<script
+  is:inline
+  type="application/ld+json"
+  set:html={JSON.stringify(structuredData)}
+/>
+
+{metaDefaults.gaId && (
+  <>
+    <!-- Google Analytics -->
+    <script
+      async
+      src={`https://www.googletagmanager.com/gtag/js?id=${metaDefaults.gaId}`}
+    />
+    <script
+      is:inline
+      set:html={`window.dataLayer = window.dataLayer || [];
+function gtag() {
+  dataLayer.push(arguments);
+}
+gtag("js", new Date());
+gtag("config", "${metaDefaults.gaId}");`}
+    />
+  </>
+)}
+
+
+{Array.isArray(sourceScripts) && sourceScripts.length > 0 && (
+  <>
+    {sourceScripts.map((src) => (
+      <script src={src} defer />
+    ))}
+  </>
+)}

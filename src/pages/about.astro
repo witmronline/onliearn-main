@@ -1,0 +1,131 @@
+---
+export const prerender = true;
+
+import Layout from "../layouts/Layout.astro";
+import ContactForm from "../components/forms/ContactForm";
+import siteConfig from "site.config";
+
+import { cnWith } from "@utils";
+
+// Optional: If you want to add icons back in later, map them here
+// import { Clock, Mail, Youtube, Linkedin, Twitter, Copy } from "@lucide/astro";
+// const icons = { Mail, Twitter, Youtube, Linkedin, Copy };
+export interface SocialItem {
+  label: string;
+  icon: string;
+  href?: string;
+  alt: string;
+}
+---
+
+<Layout meta={{}}>
+  <main class={cnWith({ semantic: "main" })} role="main">
+    <!-- Intro Section -->
+    <section
+      class={cnWith({
+        semantic: "debugBox",
+        extra: ["max-w-3xl text-start"],
+      })}
+    >
+      <div class={cnWith({ semantic: "container-sm", extra: ["space-y-6"] })}>
+        <h1 class="text-base-content font-outfit text-4xl font-bold">
+          Let’s Help People Learn & Earn Online
+        </h1>
+        <p class="text-base-content/80 text-lg leading-relaxed">
+          Whether you're building a course, creating a digital tool, or simply
+          want to connect — I'm always open to thoughtful collaborations that
+          empower others.
+        </p>
+      </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section class={cnWith({ semantic: "debugBox" })}>
+      <div
+        class={cnWith({
+          semantic: "container-sm",
+          extra: [
+            "mt-12 grid grid-cols-1 items-start gap-8 sm:grid-cols-2 md:gap-12",
+          ],
+        })}
+      >
+        <!-- Contact Form -->
+        <ContactForm />
+
+        <!-- Side Panel -->
+        <div class="space-y-6">
+          <!-- Mission Panel -->
+          <div
+            class={cnWith({
+              background: "panel",
+              extra: ["rounded-xl p-5 shadow-sm"],
+            })}
+          >
+            <h2 class="text-base-content text-xl font-semibold">
+              Support the Mission
+            </h2>
+            <p class="text-base-content/80 mt-2 text-sm leading-relaxed">
+              OnliLearn is about empowering creators, learners, and builders. If
+              your tool, idea, or resource helps others grow — let’s bring it to
+              life together.
+            </p>
+          </div>
+
+          <!-- Availability -->
+          <div
+            class="text-base-content/70 flex items-center justify-between gap-4 p-2 text-sm"
+          >
+            <div class="inline-flex items-center gap-2">
+              <!-- <Clock class="text-primary h-4 w-4" /> -->
+              <span>Mon–Fri, 9AM–6PM UTC</span>
+            </div>
+            <span class="text-base-content/80 font-medium">
+              We're here to help
+            </span>
+          </div>
+
+          <!-- Social Links -->
+          {
+            siteConfig.social && (
+              <div
+                class={cnWith({
+                  background: "panel",
+                  extra: [
+                    "menu border-base-300/40 w-full rounded-xl border p-4 shadow-sm",
+                  ],
+                })}
+              >
+                <h3 class="text-base-content mb-3 text-base font-semibold">
+                  Connect with me
+                </h3>
+                <ul class="grid gap-2">
+                  {siteConfig.social.map((item: SocialItem) => (
+                    <li>
+                      <a
+                        href={item.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="btn btn-sm btn-block justify-start gap-2 text-left"
+                      >
+                        {/* Optionally render an icon here:
+                          {icons[item.icon] && (
+                            <icons[item.icon] class="text-primary h-4 w-4" />
+                          )} */}
+                        {item.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )
+          }
+
+          <!-- Trust Message -->
+          <p class="text-base-content/60 mt-4 text-center text-sm italic">
+            This space is for real people. No spam. No hype. Just value.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+</Layout>

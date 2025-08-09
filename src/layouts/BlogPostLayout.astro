@@ -1,0 +1,134 @@
+---
+import type { CollectionEntry } from "astro:content";
+
+// Layout
+import Layout from "./Layout.astro";
+
+// Sections & Components
+import Prose from "@/components/layout/Prose";
+import TableOfContents from "../components/blog/TableOfContents";
+import SuggestedBlogs from "@/components/sections/SuggestedBlogs.astro";
+import BlogPostHero from "@/components/sections/BlogPostHero.astro";
+import ReadBlogToggle from "@/components/base/ReadToggle";
+
+// Utils
+import { cnWith, cn } from "@/utils";
+
+import siteConfig from "site.config";
+
+// Metadata & Data
+import { getAllPosts } from "../lib/posts";
+import Container from "@/components/layout/Container";
+
+// Props
+const {
+  title,
+  description,
+  pubDate,
+  updatedDate,
+  heroImage,
+  tags,
+  seoTags,
+  slug,
+  toc,
+  author,
+  category,
+  readTime,
+  ttsAudio,
+  shareLinks,
+} = Astro.props as CollectionEntry<"blog">["data"] & {
+  slug: string;
+  toc: string;
+  shareLinks: [];
+};
+
+// Related posts
+const posts = (await getAllPosts()).filter(
+  (post) => post.slug !== slug && post.data?.pubDate instanceof Date
+);
+
+// Ensure pubDate is a Date object
+// If pubDate is not provided, use the current date
+// This ensures that pubDate is always a valid Date object
+const finalPubDate =
+  pubDate instanceof Date ? pubDate : new Date(pubDate || Date.now());
+
+// Ensure pubDate and updatedDate are Date objects
+const finalUpdatedDate =
+  updatedDate instanceof Date
+    ? updatedDate
+    : new Date(updatedDate || pubDate || Date.now());
+
+// Metadata setup
+const meta = {
+  title,
+  description,
+  image: heroImage,
+  type: "BlogPosting",
+  siteDescription: description,
+  pubDate: finalPubDate.toISOString(),
+  updatedDate: finalUpdatedDate.toISOString(),
+  tags: seoTags || tags,
+};
+---
+
+<Layout meta={{ ...meta }} sourceScripts={["/js/__post__.js"]}>
+  <main class={cnWith({ semantic: "main", extra: ["relative"] })}>
+    <!-- ✅ Hero Section -->
+    <BlogPostHero
+      title={title}
+      tags={tags}
+      subtitle={description}
+      readTime={readTime}
+      category={category}
+      author={author || siteConfig.schema.author}
+      updatedDate={finalUpdatedDate}
+      pubDate={finalPubDate}
+      heroImage={heroImage}
+      shareLinks={shareLinks}
+    />
+
+    <!-- ✅ Audio Toggle & Prose Section -->
+    <section class={cnWith({ semantic: "debugBox" })}>
+      <div class={cnWith({ semantic: "container-sm" })}>
+        <article
+          id="reading-progress-target"
+          class={cnWith({ semantic: ["article", "debugBox"] })}
+          itemscope
+          itemtype="https://schema.org/Article"
+          itemprop="mainEntityOfPage"
+        >
+          <meta itemprop="headline" content={title} />
+          <meta itemprop="author" content="Onliearn" />
+          <meta itemprop="datePublished" content={finalPubDate.toISOString()} />
+          {
+            finalUpdatedDate && (
+              <meta
+                itemprop="dateModified"
+                content={finalUpdatedDate.toISOString()}
+              />
+            )
+          }
+          {
+            ttsAudio && (
+              <ReadBlogToggle class="mb-8" ttsAudio={ttsAudio} client:load />
+            )
+          }
+
+          <Prose>
+            <slot />
+          </Prose>
+        </article>
+      </div>
+    </section>
+
+    <!-- ✅ Suggested Blogs -->
+    {posts.length > 0 && <SuggestedBlogs {...{ slug, posts, tags }} />}
+
+    <!-- ✅ Docked UI Elements -->
+    {toc?.length > 0 && <TableOfContents client:only toc={toc} />}
+
+    <!-- ✅ Scroll Progress Bar -->
+    <div id="scrollProgressBar" class="progress-bar bg-primary/80"></div>
+  </main>
+</Layout>

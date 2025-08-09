@@ -1,0 +1,54 @@
+---
+/**
+ * Enable prerendering for this page.
+ * Ensures that all blog post pages are statically generated at build time.
+ */
+export const prerender = true;
+
+import { render } from "astro:content";
+import { getToc, getShareLinks } from "@utils";
+import BlogPostLayout from "@/layouts/BlogPostLayout.astro";
+import { type CollectionEntry, getCollection } from "astro:content";
+
+/**
+ * Generate static paths for each individual blog post.
+ *
+ * Fetches all entries from the `blog` content collection,
+ * then maps each post to a route based on its `slug`.
+ * Passes the full post data as props for use during rendering.
+ *
+ * @returns {Array} An array of route objects with dynamic slug and post data as props.
+ */
+export async function getStaticPaths() {
+  const posts = await getCollection("blog");
+
+  return posts.map((post) => ({
+    params: { slug: post.slug },
+    props: post,
+  }));
+}
+
+/**
+ * Props expected by this page component.
+ * A single blog post from the `blog` collection.
+ */
+type Props = CollectionEntry<"blog">;
+
+// Extract the post data from Astro.props with proper typing.
+const post = Astro.props as Props;
+
+// Render the compiled content component for the Markdown post.
+const { Content } = await render(post);
+
+// Table of contents
+const toc = await getToc(post.body);
+
+// Compute canonical shareable URL
+const canonicalUrl = Astro.url.toString();
+
+const shareLinks = getShareLinks(canonicalUrl);
+---
+
+<BlogPostLayout {...{ ...post.data, slug: post.slug, toc, shareLinks }}>
+  <Content />
+</BlogPostLayout>

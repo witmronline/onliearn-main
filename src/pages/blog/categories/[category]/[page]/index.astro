@@ -1,0 +1,89 @@
+---
+/**
+ * @fileoverview
+ * Paginated Category Archive Page for the blog.
+ *
+ * This page dynamically generates paginated paths for each blog category,
+ * allowing users to browse posts filtered by category with pagination support.
+ *
+ * Features:
+ * - Uses `getStaticPaths` to generate static paginated pages for each category.
+ * - Fetches all categories and their related posts, then paginates per category.
+ * - Bundles post data, pagination info, and filter metadata into props for rendering.
+ * - Renders the `BlogPage` layout component with the relevant category filter context.
+ */
+
+export const prerender = true;
+
+import type { CollectionEntry } from "astro:content";
+
+import config from "../../../../../../site.config";
+import BlogLayout from "@/layouts/BlogLayout.astro";
+import { getUniqueValues, getPostsByField } from "@/lib/posts";
+
+// BlogPost type for content entries of the "blog" collection
+interface BlogPost extends CollectionEntry<"blog"> {}
+
+// Define the paginate function type used by Astro for pagination
+type PaginateFunction = <T>(
+  items: T[],
+  options: {
+    params: Record<string, string>;
+    pageSize: number;
+  }
+) => Promise<{ params: Record<string, string>; page: number }[]>;
+
+/**
+ * Generate all static paginated paths for blog categories.
+ *
+ * @param {object} params - Parameters object provided by Astro
+ * @param {PaginateFunction} params.paginate - Pagination helper function provided by Astro
+ * @returns {Promise<Array<{ params: { category: string }, page: number }>>} Array of paginated paths for each category
+ */
+export async function getStaticPaths({
+  paginate,
+}: {
+  paginate: PaginateFunction;
+}) {
+  // Retrieve all unique categories from blog posts
+  const categories: Record<string, string>[] =
+    await getUniqueValues("category");
+
+  // Generate paginated paths for each category
+  const paths = await Promise.all(
+    categories.map(async ({ name, slug }) => {
+      const posts: BlogPost[] = await getPostsByField("category", name);
+      return paginate(posts, {
+        params: { category: slug },
+        pageSize: config.pagination.blog,
+      });
+    })
+  );
+
+  // Flatten nested arrays into a single array of paths
+  return paths.flat();
+}
+
+// Destructure paginated data from Astro props
+const {
+  page: { data: posts, currentPage, lastPage, url },
+} = Astro.props;
+
+// Get current category from URL params
+const { category } = Astro.params;
+
+const formattedFilter = category
+  ?.replace(/-/g, " ")
+  .replace(/\b\w/g, (c) => c.toUpperCase());
+
+// Bundle all necessary data into a clean object for rendering
+const pageData = {
+  posts,
+  filterType: "category",
+  filterValue: formattedFilter,
+  page: { currentPage, lastPage, url },
+};
+---
+
+<!-- Render the BlogPage layout with paginated posts and category filter context -->
+<BlogLayout {...pageData} />

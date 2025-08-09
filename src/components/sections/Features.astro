@@ -1,0 +1,97 @@
+---
+import Container from "../layout/Container";
+import FeatureCard from "../card/FeatureCard";
+import SectionHeader from "../layout/SectionHeader";
+import {
+  sectionHeader as defaultHeader,
+  features as defaultFeatures,
+} from "@/config/features";
+import { cnWith } from "@/utils";
+
+// Props
+interface FeatureItem {
+  title: string;
+  description: string;
+  image: string;
+  href?: string;
+  badge?: string;
+  class?: string;
+  "class:list"?: string;
+}
+
+interface Props {
+  class?: string;
+  "class:list"?: string;
+  sectionHeader?: typeof defaultHeader;
+  features?: Record<string, FeatureItem>;
+  variant?: "row" | "grid";
+}
+
+const {
+  sectionHeader = defaultHeader,
+  features = defaultFeatures,
+  variant = "row",
+  class: className = "",
+  ...rest
+} = Astro.props as Props;
+---
+
+<section
+  class={cnWith({
+    semantic: ["debugBox"],
+    extra: [
+      "relative max-w-7xl mx-auto px-6 sm:px-8 lg:px-12",
+      className,
+      rest?.["class:list"],
+    ].filter(Boolean),
+  })}
+  {...rest}
+>
+  <!-- Premium Glow Background -->
+  <div aria-hidden class="pointer-events-none absolute inset-0 z-0">
+    <div
+      class="from-primary/30 to-secondary/20 animate-pulse-slow absolute -top-28 -left-36 h-[320px] w-[320px] rounded-full bg-gradient-to-br opacity-25 blur-3xl"
+    >
+    </div>
+    <div
+      class="from-secondary/20 to-primary/10 animate-pulse-slower absolute -right-36 -bottom-28 h-[280px] w-[280px] rounded-full bg-gradient-to-tr opacity-20 blur-3xl"
+    >
+    </div>
+  </div>
+
+  <div
+    class={cnWith({
+      semantic: ["container-sm"],
+      extra: ["relative z-10"],
+    })}
+  >
+    <SectionHeader {...sectionHeader} />
+
+    <div
+      class={[
+        variant === "grid"
+          ? "grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-3"
+          : "flex flex-col items-center gap-12 md:gap-16",
+        "transition-all duration-300",
+      ].join(" ")}
+    >
+      {
+        Object.entries(features).map(([key, item], index) => {
+          if (!item?.title) return null;
+
+          return (
+            <FeatureCard
+              title={item.title}
+              image={item.image}
+              description={item.description}
+              href={item.href}
+              badge={item.badge}
+              variant={variant}
+              reverse={variant === "row" && index % 2 !== 0}
+            />
+          );
+        })
+      }
+    </div>
+  </div>
+</section>

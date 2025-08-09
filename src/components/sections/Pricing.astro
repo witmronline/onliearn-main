@@ -1,0 +1,84 @@
+---
+import Container from "../layout/Container";
+import SectionHeader from "../layout/SectionHeader";
+import PricingCard from "../card/PricingCard";
+import GlowBackground from "../base/GlowBackground";
+
+type PricingCardType = {
+  badge?: string;
+  title: string;
+  price: string;
+  highlight?: boolean;
+  features: string[];
+};
+
+import {
+  sectionHeader as defaultSectionHeader,
+  pricing as defaultPricing,
+} from "@/config/pricing";
+import { cn, cnWith } from "@/utils";
+
+// Props with fallback
+const {
+  sectionHeader = defaultSectionHeader,
+  pricing = defaultPricing,
+  class: className = "",
+  ...rest
+}: {
+  sectionHeader?: Record<string, any>;
+  pricing?: PricingCardType[];
+  class?: string;
+  [key: string]: any;
+} = Astro.props;
+---
+
+<section
+  class={cnWith({
+    semantic: ["debugBox"],
+    extra: ["relative", className, rest?.["class:list"]].filter(Boolean),
+  })}
+>
+  <div
+    class={cnWith({
+      semantic: ["container-sm"],
+      extra: ["relative z-10"],
+    })}
+  >
+    <!-- Glow background for depth -->
+    <GlowBackground
+      class="pointer-events-none absolute inset-0 opacity-40 blur-[120px]"
+    />
+
+    <SectionHeader {...sectionHeader} />
+
+    <div
+      class="mx-auto grid max-w-6xl grid-cols-1 gap-12 sm:grid-cols-2 md:grid-cols-3 md:gap-10"
+    >
+      {
+        pricing.map((card: PricingCardType, i: number) => {
+          const isHighlight = card.highlight;
+
+          return (
+            <PricingCard
+              key={`plan-${i}`}
+              badge={card.badge}
+              title={card.title}
+              price={card.price}
+              highlight={isHighlight}
+              class={cn([
+                "col-span-1 rounded-3xl border p-6 backdrop-blur-xl transition-all duration-500 sm:p-8",
+                "bg-base-200/60 border-base-300/40 shadow-lg hover:-translate-y-1 hover:shadow-2xl",
+                "animate-fadeIn",
+                isHighlight
+                  ? "from-primary/10 via-base-200/70 to-base-200/60 ring-primary/50 hover:ring-primary/70 relative border-transparent bg-gradient-to-b shadow-xl ring-2"
+                  : "",
+                i === 1 && !isHighlight ? "md:col-start-2" : "",
+              ])}
+              features={card.features.map((text) => ({ text }))}
+            />
+          );
+        })
+      }
+    </div>
+  </div>
+</section>

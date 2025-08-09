@@ -1,0 +1,29 @@
+---
+/**
+ * @fileoverview
+ * Category Filter Page for the blog.
+ *
+ * This page renders a list of all blog categories along with their respective post counts.
+ * It serves as a filtering interface, allowing users to navigate posts by category.
+ *
+ * Key Features:
+ * - Static prerendering enabled for better performance and SEO.
+ * - Uses a dedicated FilterPage layout to encapsulate UI and logic.
+ * - Passes a "category" filter type prop to the layout for context-specific rendering.
+ *
+ * Exports:
+ * - `prerender`: enables static generation.
+ * - Renders `<FilterPage />` component configured for categories.
+ */
+
+import FilterLayout from "../../../layouts/FilterLayout.astro";
+
+
+/**
+ * Enable static prerendering of this route.
+ * This allows the page to be built at compile-time for faster load and SEO benefits.
+ */
+export const prerender = true;
+---
+
+<FilterLayout filterType="category" />
